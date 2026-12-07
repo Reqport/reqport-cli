@@ -20,9 +20,6 @@ import { ARM_RELEASE_ID_HEADER, displayReleaseId, redactReleaseIdText } from "./
 import { resolveBaseUrl, type ReqportEnv } from "./env.js";
 import type {
   AffordanceListResponse,
-  AttachmentCreate,
-  AttachmentDownload,
-  AttachmentView,
   AttestationResponse,
   AuthorityIntake,
   OrgStates,
@@ -30,10 +27,6 @@ import type {
   ReviewItem,
   RulesetRule,
   BusinessRelationshipAnswer,
-  ChatDetail,
-  ChatMessageResult,
-  ChatTarget,
-  ChatView,
   DecryptBatchResponse,
   DirectCreateResult,
   DirectInformationRequest,
@@ -698,105 +691,6 @@ export class ReqportClient {
       method: "PUT",
       body: JSON.stringify({ rules }),
     });
-  }
-
-  // ── Multi-org chat ─────────────────────────────────────────────────────────
-
-  /**
-   * POST /v1/chats — open a chat anchored to a node/edge. Caller and every
-   * named participant must be PARTIES to the target (server enforces: non-party
-   * caller → 403, non-party participant → 400). Returns the ChatView.
-   */
-  createChat(input: {
-    target: ChatTarget;
-    participants: string[];
-    title?: string;
-  }): Promise<ChatView> {
-    const body: Record<string, unknown> = {
-      target: input.target,
-      participants: input.participants,
-    };
-    if (input.title) body.title = input.title;
-    return this.request<ChatView>(`/v1/chats`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    });
-  }
-
-  /** POST /v1/chats/{id}/messages — post a message; the server seals a copy per participant. */
-  postChatMessage(chatId: string, body: string): Promise<ChatMessageResult> {
-    return this.request<ChatMessageResult>(
-      `/v1/chats/${encodeURIComponent(chatId)}/messages`,
-      { method: "POST", body: JSON.stringify({ body }) }
-    );
-  }
-
-  /** POST /v1/chats/{id}/participants — add a party org to an existing chat. */
-  addChatParticipant(chatId: string, org: string): Promise<ChatView> {
-    return this.request<ChatView>(
-      `/v1/chats/${encodeURIComponent(chatId)}/participants`,
-      { method: "POST", body: JSON.stringify({ org }) }
-    );
-  }
-
-  /** GET /v1/chats/{id} — chat metadata + the caller's decrypted message copies. */
-  getChat(chatId: string): Promise<ChatDetail> {
-    return this.request<ChatDetail>(`/v1/chats/${encodeURIComponent(chatId)}`, {
-      method: "GET",
-    });
-  }
-
-  /** GET /v1/chats?target=<kind>:<id> — chats anchored to a node/edge. */
-  listChats(target: ChatTarget): Promise<ChatView[]> {
-    const q = `?target=${encodeURIComponent(`${target.kind}:${target.id}`)}`;
-    return this.request<ChatView[]>(`/v1/chats${q}`, { method: "GET" });
-  }
-
-  // ── Attachments ────────────────────────────────────────────────────────────
-
-  /**
-   * POST /v1/attachments — upload an attachment as base64 JSON. The server seals
-   * it (no client crypto). Caller + participants must be parties to the target.
-   */
-  createAttachment(input: AttachmentCreate): Promise<AttachmentView> {
-    const body: Record<string, unknown> = {
-      target: input.target,
-      contentBase64: input.contentBase64,
-    };
-    if (input.filename) body.filename = input.filename;
-    if (input.mimeType) body.mimeType = input.mimeType;
-    if (input.participants && input.participants.length > 0) {
-      body.participants = input.participants;
-    }
-    return this.request<AttachmentView>(`/v1/attachments`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    });
-  }
-
-  /** GET /v1/attachments/{id} — attachment metadata (no bytes). */
-  getAttachment(attachmentId: string): Promise<AttachmentView> {
-    return this.request<AttachmentView>(
-      `/v1/attachments/${encodeURIComponent(attachmentId)}`,
-      { method: "GET" }
-    );
-  }
-
-  /**
-   * GET /v1/attachments/{id}/download — raw bytes (server-decrypted). Returns a
-   * Buffer plus the Content-Type and Content-Disposition filename.
-   */
-  async downloadAttachment(attachmentId: string): Promise<AttachmentDownload> {
-    return this.requestBytes(
-      `/v1/attachments/${encodeURIComponent(attachmentId)}/download`,
-      { method: "GET" }
-    );
-  }
-
-  /** GET /v1/attachments?target=<kind>:<id> — attachments anchored to a node/edge. */
-  listAttachments(target: ChatTarget): Promise<AttachmentView[]> {
-    const q = `?target=${encodeURIComponent(`${target.kind}:${target.id}`)}`;
-    return this.request<AttachmentView[]>(`/v1/attachments${q}`, { method: "GET" });
   }
 
   // ── FIR — Fraud Incident Response ──────────────────────────────────────────

@@ -334,7 +334,7 @@ describe("other codes keep their current hints", () => {
 
   it("leaves 401, 404, and 503 hints in place", () => {
     expect(explainError(apiError(401, "unauthorized", "/v1/affordances"))).toContain(
-      "check REQPORT_API_KEY is a valid rqk_live_ key for this --env."
+      "invalid or expired credential. For automation: check REQPORT_API_KEY."
     );
     expect(explainError(apiError(404, "missing", "/v1/workflows/fixture"))).toContain(
       "not found (wrong id or --env?)."
