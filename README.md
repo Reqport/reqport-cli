@@ -498,8 +498,7 @@ Tools: `reqport_doctor`, `reqport_list_requests`, `reqport_show_request`,
 `reqport_fir_list`, `reqport_fir_show`, `reqport_fir_notify`, `reqport_fir_respond`,
 `reqport_fir_instruct_refund`, `reqport_fir_confirm_refund`,
 `reqport_fir_identity_request`, `reqport_fir_identity_respond`, the **KYC / CDD** tools
-`reqport_kyc_list`, `reqport_kyc_show`, `reqport_kyc_respond` (bodies snake_case),
-and the chat + attachment tools.
+`reqport_kyc_list`, `reqport_kyc_show`, `reqport_kyc_respond` (bodies snake_case).
 
 ## Give this to your agent
 
